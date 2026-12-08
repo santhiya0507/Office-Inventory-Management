@@ -1,0 +1,3 @@
+ALTER TABLE "assets" ADD COLUMN "scene_slot" integer;--> statement-breakpoint
+CREATE UNIQUE INDEX "asset_zone_scene_slot" ON "assets" USING btree ("zone_id","scene_slot") WHERE "assets"."status" <> 'retired';--> statement-breakpoint
+ALTER TABLE "assets" ADD CONSTRAINT "valid_scene_slot" CHECK ("assets"."scene_slot" IS NULL OR ("assets"."scene_slot" BETWEEN 1 AND 6 AND "assets"."zone_id" IS NOT NULL));
