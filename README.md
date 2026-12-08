@@ -1,21 +1,175 @@
-# Office Inventory Management
+# Smart Office Inventory Management System
 
-A single-organization Facility Manager workspace for catalog stock, individually tagged equipment, allocations, purchasing, maintenance, and reporting. PostgreSQL starts empty. Create the opening balances through **Stock movements → Adjust stock** so every count has a ledger entry.
+**A full-stack facility management platform with interactive 3D office visualization.**
 
-## Get started
+Manage office equipment, consumable inventory, employee allocations, purchasing, maintenance and operational reports from a single Facility Manager workspace. The application combines traditional inventory management with a digital representation of the physical office, reconstructed from workspace video references.
 
-Install Node.js 22.21 or newer and Docker with Docker Compose. Run these commands from the project root.
+![React](https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white) ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white) ![Node.js](https://img.shields.io/badge/Node.js-339933?logo=node.js&logoColor=white) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white) ![Three.js](https://img.shields.io/badge/Three.js-222222?logo=three.js&logoColor=white)
 
-```sh
+## Overview
+
+Conventional spreadsheet-based inventory tracking makes it difficult to maintain accurate stock balances, identify assigned equipment, monitor purchasing and track maintenance. This project brings those workflows together in a centralized web application backed by PostgreSQL.
+
+The key differentiator is an interactive 3D office model that provides spatial context for the equipment being managed. The office includes eight workstation benches with 64 seating positions, monitors, keyboards, lockers, windows and other architectural details.
+
+## Features
+
+| Module | Functionality |
+| --- | --- |
+| Authentication | Facility Manager sign-in, session management, profile and sign-out |
+| Dashboard | Inventory metrics, available and assigned assets, stock alerts and maintenance overview |
+| Inventory catalog | Categories, SKUs, stock balances, reorder levels and unit costs |
+| Asset management | Individually tagged equipment, serial numbers, condition, location and warranty tracking |
+| Employee management | Employee records and equipment allocation history |
+| Allocations | Assign and return equipment; prevent duplicate open allocations |
+| Workstation association | Matching numbered chair, laptop and locker tags support linked allocation and return workflows |
+| Stock movements | Record incoming and outgoing stock and maintain a transaction ledger |
+| Suppliers | Supplier records and purchasing history |
+| Purchasing | Purchase orders, partial and full receipts, and invoice records |
+| Maintenance | Schedule service, track completion and record maintenance costs |
+| Reports | Inventory valuation, stock and purchasing summaries, and inventory CSV export |
+| Notifications | Low-stock, warranty, maintenance and overdue-allocation alerts |
+| Activity log | Record operational changes for traceability |
+| 3D workspace | Rotate and zoom the office, inspect mapped equipment and visualize occupied workstations |
+| FacilityAI | Conversational stock and alert lookups; optional language-model integration with confirmation-based action drafts |
+
+### 3D office visualization
+
+- Video-reference-based office reconstruction using a GLB model.
+- Eight shared workstation benches, each with four chairs on either side.
+- Monitors, keyboards, mice and personal lockers represented in the model.
+- Camera orbit, zoom and interactive equipment inspection.
+- Workstation mapping connects numbered asset tags to physical coordinates.
+- Seated employee avatars and assignment tooltips are driven by available allocation records. Only mapped, correctly associated assets can display their individual assignee; untracked accessories do not have independent allocations.
+- An accessible equipment-list view provides an alternative to WebGL.
+
+The 3D geometry is separate from the inventory records: PostgreSQL stores business data, while the GLB stores the visual office environment. The office model represents an estimated layout, not a surveyed architectural plan or real-time occupancy sensor system.
+
+## Technology stack
+
+| Layer | Technology |
+| --- | --- |
+| Frontend | React 19, TypeScript, Tailwind CSS, Vite |
+| Backend | Node.js, Express.js |
+| API | REST, JSON, Fetch API |
+| Database | PostgreSQL |
+| ORM and migrations | Drizzle ORM, Drizzle Kit, node-postgres (`pg`) |
+| 3D visualization | Three.js, React Three Fiber, React Three Drei, GLTFLoader |
+| Authentication and validation | Argon2, server-side cookie sessions, CSRF protection, Zod |
+| Testing | Node.js test runner, Playwright (optional browser checks) |
+| Local infrastructure | Docker Compose or an existing PostgreSQL installation |
+
+## System architecture
+
+```mermaid
+flowchart TD
+    U[Facility Manager] --> F[React and TypeScript frontend]
+    F -->|HTTP requests| A[Express REST API]
+    A --> V[Authentication and validation]
+    V --> O[Queries and business operations]
+    O --> D[Drizzle ORM]
+    D --> P[(PostgreSQL)]
+    P --> D
+    D --> O
+    O -->|JSON responses| F
+    F --> S[React Three Fiber and Three.js]
+    G[GLB office model] --> S
+    W[Workstation coordinates and asset tags] --> S
+    S --> H[3D office and equipment tooltips]
+```
+
+In development, Vite serves the web application on port **3000** and proxies `/api` requests to Express on port **3001**. The frontend never connects directly to PostgreSQL.
+
+### Example: asset allocation workflow
+
+1. A signed-in Facility Manager selects an employee and an available asset.
+2. The React frontend sends the allocation request to the API with a CSRF token.
+3. Express validates the request and runs the allocation operation through Drizzle.
+4. PostgreSQL stores the allocation and enforces the one-open-allocation-per-asset constraint. Matching workstation equipment can be allocated by the linked-asset business rules.
+5. The API returns a response and the frontend refreshes its records.
+6. When the zone and asset mapping match, the 3D scene uses the returned data to show the occupied workstation and assigned employee information.
+
+## Getting started
+
+### Prerequisites
+
+- Node.js 22.21 or newer, with npm (Node.js 24 is suitable).
+- PostgreSQL, either installed locally or run through Docker Compose.
+- A modern browser with WebGL support for the 3D workspace.
+- Optional: pgAdmin 4 for inspecting and backing up PostgreSQL records.
+
+### 1. Install dependencies
+
+Open a terminal in the repository root:
+
+```bash
 npm ci
-cp .env.example .env
+```
+
+Create a local `.env` from the example file. Do not overwrite an existing configured `.env`.
+
+**Windows PowerShell:**
+
+```powershell
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+```
+
+**macOS / Linux:**
+
+```bash
+test -f .env || cp .env.example .env
+```
+
+### 2. Configure PostgreSQL
+
+Choose one of the following options.
+
+**Option A — existing PostgreSQL server:** Create a dedicated database (for example, `office_inventory_management`) if one does not already exist. Set the connection string in `.env` to your own server, database, username and password.
+
+```dotenv
+DATABASE_URL=postgresql://YOUR_USER:YOUR_PASSWORD@127.0.0.1:5432/office_inventory_management
+PORT=3001
+COOKIE_SECURE=false
+```
+
+The example placeholders must be replaced. Percent-encode special characters in database credentials. Use the TLS configuration required by your database provider.
+
+**Option B — Docker Compose:** Keep the local development connection settings from `.env.example` and run:
+
+```bash
 docker compose up -d
+```
+
+The provided Compose configuration starts PostgreSQL 17 with a local development database. Do not start it on port 5432 if another PostgreSQL service already occupies that port.
+
+Apply the checked-in database migrations:
+
+```bash
 npm run db:migrate
 ```
 
-Create the first Facility Manager. Enter a dedicated password at the prompt. The following commands use Bash.
+Do not manually recreate tables in pgAdmin. For an existing working database, back it up before running any schema migration and use the schema version that matches the application.
 
-```sh
+### 3. Create the first Facility Manager
+
+Skip this step if your database already contains an authorized manager account. The provisioning script requires a unique email and a password of at least 12 characters.
+
+**Windows PowerShell:**
+
+```powershell
+$credential = Get-Credential -Message "Enter the manager email and password"
+$env:MANAGER_EMAIL = $credential.UserName
+$env:MANAGER_NAME = Read-Host "Manager display name"
+$env:MANAGER_PASSWORD = $credential.GetNetworkCredential().Password
+try { npm run manager:create } finally {
+    Remove-Item Env:MANAGER_PASSWORD -ErrorAction SilentlyContinue
+    Remove-Variable credential -ErrorAction SilentlyContinue
+}
+```
+
+**macOS / Linux (Bash):**
+
+```bash
 read -rp 'Manager email: ' MANAGER_EMAIL
 read -rp 'Manager name: ' MANAGER_NAME
 read -rsp 'Password (12 characters minimum): ' MANAGER_PASSWORD
@@ -24,48 +178,180 @@ MANAGER_EMAIL="$MANAGER_EMAIL" MANAGER_NAME="$MANAGER_NAME" MANAGER_PASSWORD="$M
 unset MANAGER_PASSWORD
 ```
 
-### Use your own PostgreSQL instance
+### 4. Start the application
 
-Set `DATABASE_URL` in `.env` to the connection string from your PostgreSQL server or provider. For example:
+Use two separate terminals in the repository root.
+
+**Terminal 1 — Backend**
+
+```bash
+npm run api
+```
+
+**Terminal 2 — Frontend**
+
+```bash
+npm run dev
+```
+
+Open **http://localhost:3000** and sign in with the authorized Facility Manager account.
+
+The backend health endpoint is available at `http://localhost:3001/api/v1/health`. A successful request returns `{"status":"ok"}` after checking the database connection.
+
+### 5. Add demonstration data
+
+A fresh database does not contain operational records. Use the application to create categories, catalog items, employees, office zones and suppliers. Enter opening consumable balances through **Stock movements → Adjust stock**, so the stock ledger remains consistent.
+
+For demonstrations, use fictional records in a development database. Local seed scripts, if present, must match the installed database schema. Run their preview mode first and apply changes only after reviewing the results. Existing data is not included in a Git clone.
+
+## Database design
+
+```mermaid
+erDiagram
+    CATEGORIES ||--o{ INVENTORY_ITEMS : categorizes
+    INVENTORY_ITEMS ||--o{ ASSETS : defines
+    OFFICE_ZONES o|--o{ ASSETS : locates
+    EMPLOYEES ||--o{ ASSET_ALLOCATIONS : receives
+    ASSETS ||--o{ ASSET_ALLOCATIONS : tracks
+    FACILITY_MANAGERS ||--o{ ASSET_ALLOCATIONS : authorizes
+    INVENTORY_ITEMS ||--o{ STOCK_MOVEMENTS : records
+    SUPPLIERS ||--o{ PURCHASE_ORDERS : supplies
+    PURCHASE_ORDERS ||--o{ PURCHASE_ORDER_ITEMS : contains
+    INVENTORY_ITEMS ||--o{ PURCHASE_ORDER_ITEMS : references
+    PURCHASE_ORDERS ||--o{ PURCHASE_INVOICES : bills
+    ASSETS ||--o{ MAINTENANCE_RECORDS : requires
+    FACILITY_MANAGERS ||--o{ SESSIONS : authenticates
+```
+
+The diagram shows the main business relationships, not every table or field. Additional tables support notifications, activity history and AI action drafts. See `packages/db/src/schema.ts` for the authoritative schema and constraints.
+
+Asset tags and catalog SKUs are human-readable business identifiers. The uploaded baseline uses UUID primary keys. An optional readable-primary-ID migration has been prepared separately; it is not required to run this project. Apply that migration only together with its matching source and database migrations, after a backup and successful preview. Authentication IDs remain separate from business identifiers.
+
+## Repository structure
+
+```text
+.
+├── apps/
+│   ├── web/
+│   │   ├── public/models/         # GLB models
+│   │   ├── src/
+│   │   │   ├── main.tsx          # Application shell and dashboard
+│   │   │   ├── records.tsx       # Inventory and operational forms
+│   │   │   ├── api.ts            # API client and data-loading hook
+│   │   │   ├── scene.tsx         # 3D rendering and interaction
+│   │   │   ├── workstations.ts   # Asset-to-workstation mapping
+│   │   │   ├── styles.css        # UI styling
+│   │   │   └── components/ui/    # Reusable UI components
+│   │   └── index.html
+│   └── api/src/
+│       ├── server.ts             # REST endpoints and authentication
+│       ├── operations.ts         # Transactional business operations
+│       ├── queries.ts            # Database reads and reports
+│       ├── assistant.ts          # FacilityAI tools and drafts
+│       ├── conversation.ts       # Conversation handling
+│       ├── notify.ts             # Notification worker
+│       └── provision.ts          # Manager account provisioning
+├── packages/db/
+│   ├── src/schema.ts             # Tables, relationships and constraints
+│   ├── src/client.ts             # Database connection
+│   ├── src/migrate.ts            # Migration runner
+│   └── migrations/              # Versioned SQL migrations
+├── tests/workflows.test.ts
+├── .env.example
+├── compose.yaml
+├── drizzle.config.ts
+├── vite.config.ts
+├── package.json
+├── package-lock.json
+└── README.md
+```
+
+### 3D model files
+
+The equipped office is loaded from `apps/web/public/models/office-equipped.glb`. Keep that filename exact. `monitor.glb` is used for an individual equipment preview. Changes to workstation geometry must stay consistent with `workstations.ts`.
+
+## REST API examples
+
+All routes below are relative to `/api/v1`. Protected routes require a valid session; state-changing protected requests also require a CSRF token.
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| GET | `/health` | Verify database connectivity |
+| POST | `/auth/login` | Sign in |
+| GET | `/auth/me` | Retrieve current session |
+| POST | `/auth/logout` | Sign out |
+| GET | `/summary` | Retrieve dashboard metrics |
+| GET | `/inventory` | Search and filter inventory |
+| GET | `/scene/assets?zoneId=...` | Retrieve assets for the 3D scene |
+| GET | `/alerts` | Retrieve alert information |
+| GET | `/purchases/:id` | Retrieve purchase details |
+| POST | `/commands/:action` | Execute a validated business operation |
+| POST | `/assistant` | Ask FacilityAI |
+| POST | `/assistant/drafts/:id/confirm` | Confirm a proposed action |
+
+The server source defines the complete endpoint list. Optional updates may introduce additional scene endpoints.
+
+## FacilityAI configuration
+
+Built-in stock, report and alert queries can use the application's database directly. To enable broader language interpretation, configure an OpenAI-compatible provider that supports Chat Completions and function calling:
 
 ```dotenv
-DATABASE_URL=postgresql://office_user:YOUR_PASSWORD@db.example.com:5432/office?sslmode=require
+LLM_API_KEY=YOUR_PRIVATE_API_KEY
+LLM_MODEL=YOUR_MODEL_NAME
+LLM_BASE_URL=https://api.openai.com/v1
 ```
 
-Use the server’s required TLS settings and percent-encode special characters in the username or password. Keep this value server-side. If you use an existing database, skip the Docker Compose command, then run `npm run db:migrate` and provision a manager in that database. For a local connection, verify the backend with `curl http://localhost:3001/api/v1/health`. It returns `{"status":"ok"}` after a database query succeeds.
+Restart the API after changing these values. The provider is optional. The application validates tool arguments, limits supported operations and requires explicit manager confirmation before saving a proposed action. Review your provider's data-handling policy before using real office records. Never commit API keys.
 
-Run `npm run api` in one terminal and `npm run dev` in another. Open `http://localhost:3000` and sign in. The development server forwards API requests to port 3001.
+## Development commands
 
-For a production build, run `npm run build` and serve `dist` with the Express application using `npm start`. Set `NODE_ENV=production` behind an HTTPS reverse proxy and set the database URL and binding appropriate to the deployment. Set `MIGRATION_DATABASE_URL` for a privileged migration account and `DATABASE_URL` for the runtime account. The provided Compose password is for local development. Run `npm run notify` on a recurring schedule against the same database, for example hourly. Alternatively run `NOTIFY_INTERVAL_MINUTES=15 npm run notify` as a supervised worker. Configure backup, restore, and log retention for your deployment.
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start Vite |
+| `npm run api` | Start Express |
+| `npm run check` | TypeScript check |
+| `npm run build` | Type-check and build production frontend |
+| `npm run db:generate` | Generate migrations for intentional schema changes |
+| `npm run db:migrate` | Apply checked-in migrations |
+| `npm run manager:create` | Provision a manager |
+| `npm run notify` | Generate eligible notifications |
+| `npm test` | Run workflow tests against a configured test database |
+| `npm start` | Run the API and serve the production build |
 
-## Feature guide and source paths
+Review generated migrations before applying them. Run the notification worker periodically (for example, hourly) against the application database if recurring alerts are needed.
 
-| Feature | Purpose and verification | Source |
-|---|---|---|
-| Database | Migrate an empty PostgreSQL database and inspect the tables and relationships. Use `npm run db:generate` after intentional schema changes, then review the generated SQL before applying it. | `packages/db/src/schema.ts`, `packages/db/src/client.ts`, `packages/db/src/migrate.ts`, `packages/db/migrations/`, `drizzle.config.ts`, `compose.yaml` |
-| Session and profile | Sign in, change the display name, sign out, and check that a protected API returns HTTP 401 after logout. The setup command is how Facility Manager accounts are provisioned. | `apps/api/src/server.ts`, `apps/api/src/provision.ts`, `apps/web/src/main.tsx` |
-| Catalog and equipment | Create a category and inventory item. Register an asset against that item. Add an office zone and assign a unique station from 1 to 6 within that zone to display the asset in the scene. Use **Equipment list** to inspect the same asset without WebGL. | `apps/web/src/records.tsx`, `apps/web/src/scene.tsx`, `apps/web/public/models/monitor.glb`, `apps/api/src/operations.ts`, `apps/api/src/queries.ts` |
-| Stock and allocations | Adjust stock with a reason. Confirm the balance and movement agree. Add an employee, assign an active asset, and record its return. The same asset cannot have two open allocations. | `apps/web/src/records.tsx`, `apps/api/src/operations.ts`, `packages/db/src/schema.ts` |
-| Suppliers and purchasing | Add a supplier, create a purchase order with one or more lines, receive part of a line, then receive the remainder. Record an invoice and inspect the supplier purchase history. | `apps/web/src/records.tsx`, `apps/api/src/operations.ts`, `apps/api/src/queries.ts`, `apps/api/src/server.ts` |
-| Maintenance and reports | Schedule a service and complete it with the final cost. On Reports, select a category and download the resulting inventory CSV. Recorded stock value uses catalog unit cost. Enter catalog costs consistently in your operating currency. Purchase totals are grouped by order currency. | `apps/web/src/main.tsx`, `apps/web/src/records.tsx`, `apps/api/src/queries.ts` |
-| FacilityAI | Check the built-in live stock and alert prompts. Configure a provider to enable free-text tool selection and drafts. Review a draft before clicking **Confirm and save**. Test a stock draft by changing the stock before confirming it. The stale draft should be rejected. | `apps/web/src/main.tsx`, `apps/api/src/assistant.ts`, `apps/api/src/server.ts`, `apps/api/src/operations.ts` |
-| Notifications and activity | Run `npm run notify` after creating a low-stock item. Check Notifications, mark it as read, and verify that another run on the same day does not duplicate that low-stock alert. Open Activity log to review changes. | `apps/api/src/notify.ts`, `apps/web/src/records.tsx`, `apps/api/src/operations.ts` |
-| Frontend shell and design | Open the workspace on desktop and a narrow viewport. Check navigation, form dialogs, readable tables, and the equipment list. | `apps/web/index.html`, `apps/web/src/main.tsx`, `apps/web/src/api.ts`, `apps/web/src/styles.css`, `apps/web/src/components/ui/button.tsx`, `vite.config.ts` |
+## Testing and demonstration
 
-### FacilityAI provider
+Run the TypeScript check and production build:
 
-FacilityAI can greet users, ask which item to look up, carry a stock lookup into follow-up questions, and check alerts and reports directly from PostgreSQL. The chat retains the active conversation until you start a new one or leave the signed-in session. Supported browsers with a local English voice can read a reply aloud.
-
-Set `LLM_API_KEY`, `LLM_MODEL`, and optionally `LLM_BASE_URL` in `.env`, then restart the API to enable broader language understanding and change drafts. The provider must support the OpenAI-compatible Chat Completions API and function calling. When configured, the API sends the current request and up to six recent user messages to select an allowlisted tool or ask for a missing detail. The server validates the tool arguments and reads records from PostgreSQL. Recognized stock, report, and alert requests still work during provider failures. Saving a draft always requires a signed-in manager to explicitly confirm it.
-
-### Tests
-
-```sh
+```bash
+npm run check
 npm run build
-docker compose exec -T db createdb -U office office_test
-TEST_DATABASE_URL=postgresql://office:local-development-password@127.0.0.1:5432/office_test npm test
 ```
 
-To run the Chromium checks as well, install a Playwright browser with `npx playwright install chromium` and add `TEST_BROWSER=1` to the test command. If Chromium is already installed, set `CHROMIUM_PATH` to its executable. The test API listens only on loopback. It uses a disposable PostgreSQL database and a local test double for the LLM tool-call response. Tests leave their uniquely named records in the test database.
+To run integration tests, create a separate disposable PostgreSQL test database and set `TEST_DATABASE_URL` to that database before running `npm test`. Never point test commands at a production or valuable demonstration database. Optional browser checks require `npx playwright install chromium` and `TEST_BROWSER=1` (or a configured `CHROMIUM_PATH`).
 
-The workflow test covers protected routes, login/logout, CSRF, concurrent stock changes, duplicate receipts, scene placement, assignments and returns, invoice persistence, maintenance, audit, notifications, and the AI tool allowlist and confirmation boundary. The browser portion exercises sign-in, the 3D canvas and keyboard-accessible equipment list, catalog creation, CSV download, and mobile navigation.
+Suggested project demonstration:
+
+1. Sign in and review the dashboard metrics.
+2. Register a catalog item and adjust its stock; show the matching stock movement.
+3. Register an asset, assign it to an employee and inspect the allocation history.
+4. Create a supplier and purchase order; receive part of the order and inspect the stock balance.
+5. Schedule a maintenance record and review the reports and alerts.
+6. Rotate and zoom the 3D workspace, and inspect equipment whose database assignments are correctly mapped to the selected office zone.
+7. Open PostgreSQL in pgAdmin to verify that the records are persisted.
+8. Demonstrate FacilityAI using stock or alert queries.
+
+## Production and security notes
+
+For deployment, build the frontend with `npm run build` and run `npm start` with `NODE_ENV=production`, an HTTPS reverse proxy, and appropriate database and server binding configuration. Use a dedicated migration account via `MIGRATION_DATABASE_URL` where appropriate. Configure backups and log retention. Review access controls and deployment requirements before exposing the application publicly.
+
+Do not commit `.env`, API keys, database passwords, database dumps, private employee details, local backup directories, `node_modules` or generated `dist` files. Commit the sanitized `.env.example`, package lockfile, source files and migrations instead. Obtain permission before publishing workplace models, videos, screenshots or other company materials. The repository should contain only data and assets approved for sharing.
+
+## Project status and future improvements
+
+The project includes the inventory workflows and a navigable 3D workspace. Reliable per-asset hover and occupancy display depends on correct asset tags, zone assignments and API data. Live allocation-to-3D behavior should be verified after any local update. Optional improvements include refined seating order and avatar preferences, QR-based asset tracking, expanded equipment mapping and inventory forecasting.
+
+---
+
+**Project objective:** Bring inventory tracking, operational workflows and spatial office visualization into a single facility management platform.
