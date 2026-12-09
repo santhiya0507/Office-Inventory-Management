@@ -1,1 +1,54 @@
-{"name":"office-inventory-management","private":true,"type":"module","scripts":{"dev":"vite --host 0.0.0.0 --port 3000 --strictPort","api":"tsx --env-file=.env apps/api/src/server.ts","check":"tsc --noEmit","build":"npm run check && vite build","db:generate":"drizzle-kit generate","db:migrate":"tsx --env-file=.env packages/db/src/migrate.ts","manager:create":"tsx --env-file=.env apps/api/src/provision.ts","start":"npm run api","test":"node --import tsx --test tests/*.test.ts","notify":"tsx --env-file=.env apps/api/src/notify.ts"},"dependencies":{"@fontsource-variable/instrument-sans":"^5.3.0","@radix-ui/react-slot":"^1.5.1","@react-three/drei":"^10.7.9","@react-three/fiber":"^9.8.2","argon2":"^0.45.2","class-variance-authority":"^0.7.1","clsx":"^2.1.1","drizzle-orm":"^0.45.4","express":"^5.3.0","express-rate-limit":"^8.7.5","lucide-react":"^1.87.0","pg":"^8.23.1","react":"^19.3.1","react-dom":"^19.3.1","tailwind-merge":"^3.7.3","three":"^0.187.0","zod":"^4.6.7"},"devDependencies":{"@playwright/test":"^1.65.2","@tailwindcss/vite":"^4.3.5","@types/express":"^5.0.6","@types/node":"^26.6.11","@types/pg":"^8.23.1","@types/react":"^19.3.3","@types/react-dom":"^19.3.0","@types/three":"^0.187.0","@vitejs/plugin-react":"^6.3.1","drizzle-kit":"^0.31.11","tailwindcss":"^4.3.5","tsx":"^4.23.15","typescript":"^7.0.2","vite":"^8.4.1"}}
+{
+  "name": "office-inventory-management",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 3000 --strictPort",
+    "api": "tsx --env-file=.env apps/api/src/local.ts",
+    "check": "tsc --noEmit",
+    "build": "npm run check && vite build",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "tsx --env-file=.env packages/db/src/migrate.ts",
+    "manager:create": "tsx --env-file=.env apps/api/src/provision.ts",
+    "start": "npm run api",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "notify": "tsx --env-file=.env apps/api/src/notify.ts",
+    "db:check": "tsx --env-file=.env packages/db/src/check.ts",
+    "test:config": "node --test tests/deployment-config.test.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/instrument-sans": "^5.3.0",
+    "@radix-ui/react-slot": "^1.5.1",
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "argon2": "^0.45.2",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "drizzle-orm": "^0.45.4",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.5",
+    "lucide-react": "^1.87.0",
+    "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwind-merge": "^3.7.3",
+    "three": "^0.187.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.11",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "drizzle-kit": "^0.31.11",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1"
+  }
+}

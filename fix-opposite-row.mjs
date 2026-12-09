@@ -1,3 +1,4 @@
+import { connectionOptions } from './packages/db/src/connection.mjs';
 // Allocation-only migration. Run from project root with node --env-file=.env.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -38,7 +39,7 @@ async function main(){
  assert(/^\d{4}-\d{2}-\d{2}$/.test(due)&&Number.isFinite(Date.parse(due))&&new Date(due).toISOString().slice(0,10)===due,'Invalid --due date.');
  const pkg=JSON.parse(fs.readFileSync(path.join(root,'package.json'),'utf8'));assert(pkg.name==='office-inventory-management','Wrong project directory.');
  const seats=readSeats(fs.readFileSync(path.join(root,'apps/web/src/workstations.ts'),'utf8'));
- const require=createRequire(path.join(root,'package.json')); const {Pool}=require('pg');const pool=new Pool({connectionString:process.env.DATABASE_URL});let client,committed=false;
+ const require=createRequire(path.join(root,'package.json')); const {Pool}=require('pg');const pool=new Pool(connectionOptions(process.env.DATABASE_URL));let client,committed=false;
  try{
  client=await pool.connect();const q=(s,p=[])=>client.query(s,p);const rows=async(s,p=[])=>(await q(s,p)).rows;
  await q('begin');await q("set local lock_timeout='5s'");await q('lock table public.office_zones, public.employees, public.assets, public.asset_allocations in share row exclusive mode');

@@ -342,6 +342,10 @@ Suggested project demonstration:
 7. Open PostgreSQL in pgAdmin to verify that the records are persisted.
 8. Demonstrate FacilityAI using stock or alert queries.
 
+## Neon and Vercel deployment
+
+See [NEON-VERCEL-SETUP.md](NEON-VERCEL-SETUP.md) for the cloud deployment workflow. Use `npm run db:check` to verify the restored database without modifying it. Do not run seed or migration scripts against an already restored database without reviewing its schema and data.
+
 ## Production and security notes
 
 For deployment, build the frontend with `npm run build` and run `npm start` with `NODE_ENV=production`, an HTTPS reverse proxy, and appropriate database and server binding configuration. Use a dedicated migration account via `MIGRATION_DATABASE_URL` where appropriate. Configure backups and log retention. Review access controls and deployment requirements before exposing the application publicly.

@@ -1,3 +1,4 @@
+import { connectionOptions } from './packages/db/src/connection.mjs';
 // Run from the office-inventory-source root using Node 22+.
 // Sample workstation data. Preview rolls back; --apply commits.
 // Creates real matching laptop/locker allocations for existing numbered chair assignments.
@@ -28,7 +29,7 @@ const catalog = [
   { sku:'OFFICE-PAP', name:'A4 Paper', category:'Stationery', demoStock:20 },
   { sku:'OFFICE-PEN', name:'Ballpoint Pen', category:'Stationery', demoStock:100 },
 ];
-const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+const pool = new pg.Pool(connectionOptions(process.env.DATABASE_URL));
 let client;
 const stats = { categories:0, zones:0, employees:0, catalogItems:0, assets:0, linkedSceneStations:0, stockMovements:0, allocations:0 };
 const notes = [];

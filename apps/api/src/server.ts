@@ -32,6 +32,7 @@ const sessionWindow = 8 * 60 * 60 * 1000
 const loginLimit = rateLimit({ windowMs: 15 * 60_000, limit: 20, message: { error: 'Too many sign-in attempts. Try again later.' } })
 
 api.get('/health', async (_req, res) => {
+  res.set('Cache-Control', 'no-store')
   await db.execute(sql`select 1`)
   res.json({ status: 'ok' })
 })
@@ -120,8 +121,11 @@ api.post('/assistant/drafts/:id/confirm', async (req, res) =>
   res.json(await confirmDraft(z.uuid().parse(req.params.id), res.locals.session.user.id, res.locals.requestId)))
 api.use((_req, res) => res.status(404).json({ error: 'Endpoint not found.' }))
 
-app.use(express.static(resolve('dist')))
-app.get(/.*/, (_req, res) => res.sendFile(resolve('dist/index.html')))
+app.use('/api', (_req, res) => res.status(404).json({ error: 'Endpoint not found.' }))
+if (process.env.VERCEL !== '1') {
+  app.use(express.static(resolve('dist')))
+  app.get(/.*/, (_req, res) => res.sendFile(resolve('dist/index.html')))
+}
 app.use((error: unknown, _req: Request, res: express.Response, _next: express.NextFunction) => {
   if (error instanceof z.ZodError) {
     res.status(400).json({ error: error.issues.map(issue => [issue.path.join('.'), issue.message].filter(Boolean).join(' — ')).join('. ') })
@@ -140,4 +144,4 @@ app.use((error: unknown, _req: Request, res: express.Response, _next: express.Ne
   res.status(500).json({ error: 'The service could not complete this request.' })
 })
 
-app.listen(Number(process.env.PORT || 3001), process.env.BIND_HOST || '127.0.0.1', () => console.log('Office API listening on port ' + (process.env.PORT || 3001)))
+export default app

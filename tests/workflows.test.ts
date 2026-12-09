@@ -39,10 +39,10 @@ test('Office workspace against PostgreSQL', { skip: !databaseUrl, timeout: 90_00
   const connection = provider.address()
   assert(connection && typeof connection === 'object')
   const env = {
-    ...process.env, DATABASE_URL: databaseUrl, PORT: new URL(origin).port, BIND_HOST: '127.0.0.1',
+    ...process.env, DATABASE_URL: databaseUrl, PORT: new URL(origin).port, BIND_HOST: '127.0.0.1', COOKIE_SECURE: 'false', NODE_ENV: 'test',
     LLM_API_KEY: 'test-only', LLM_MODEL: 'test-only', LLM_BASE_URL: 'http://127.0.0.1:' + connection.port,
   }
-  const server = spawn(process.execPath, ['--import', 'tsx', 'apps/api/src/server.ts'], { env, stdio: 'inherit' })
+  const server = spawn(process.execPath, ['--import', 'tsx', 'apps/api/src/local.ts'], { env, stdio: 'inherit' })
   children.push(server)
   for (let attempt = 0; attempt < 75; attempt++) {
     if (await fetch(origin + '/api/v1/health').then(response => response.ok).catch(() => false)) break

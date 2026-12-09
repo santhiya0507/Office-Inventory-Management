@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.git/
+.env
+.env.*
+.office-*-backups/
+*.backup
+*.dump
+bulk-office-import-v2.mjs
+fix-opposite-row.mjs
+rearrange-venus-seats.mjs
+seed-office-demo.mjs
+seed-office-workstations.mjs

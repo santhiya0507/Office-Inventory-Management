@@ -1,3 +1,4 @@
+import { connectionOptions } from './packages/db/src/connection.mjs';
 // Run from the office-inventory-source root using Node 22+.
 // Default = transactional preview; --apply commits. Existing records are never updated
 // except optional demo opening stock on a new, empty catalog item.
@@ -27,7 +28,7 @@ const catalog = [
   { sku:'OFFICE-PAP', name:'A4 Paper', category:'Stationery' },
   { sku:'OFFICE-PEN', name:'Ballpoint Pen', category:'Stationery' },
 ];
-const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+const pool = new pg.Pool(connectionOptions(process.env.DATABASE_URL));
 let client;
 const stats = { categories:0, zones:0, employees:0, catalogItems:0, assets:0, linkedSceneStations:0, stockMovements:0, allocations:0 };
 const notes = [];
