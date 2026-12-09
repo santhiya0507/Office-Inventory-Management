@@ -179,13 +179,27 @@ export async function ask(message: string, actor: string, history: string[] = []
     if (!response.ok) throw new Error('Provider returned an error')
     choice = (await response.json()).choices?.[0]
   } catch {
-    if (intent) return runTool(intent.tool, intent.input, actor)
-    throw new ProviderUnavailable('The language model is temporarily unavailable. Retry or use the workspace pages.')
+  if (intent) return runTool(intent.tool, intent.input, actor)
+
+  return {
+    text: 'I am FacilityAI, your dedicated office inventory assistant. Please ask questions related to your office database, inventory, assets, employee allocations, purchases, or maintenance.',
+    suggestions: [
+      'Show available stock',
+      'Show low-stock items',
+      'Summarize inventory'
+    ]
   }
+}
   const selected = choice?.message?.tool_calls?.[0]?.function
   if (!selected?.name || !Object.hasOwn(tools, selected.name)) {
     if (!selected?.name && intent) return runTool(intent.tool, intent.input, actor)
-    return { text: 'Try asking for available stock, a purchase summary, current alerts, or a workspace page. Include record IDs and quantities when requesting a draft.' }
+    return {
+
+  text: 'I can only assist with questions related to your office inventory and workspace database. Please ask a relevant question.'
+
+}
+
+
   }
   let args: unknown
   try {
