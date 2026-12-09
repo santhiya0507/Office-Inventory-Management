@@ -71,7 +71,7 @@ const physicalSeats: Seat[] = [
 ]
 export const seats: Seat[] = [...physicalSeats]
   .sort((a, b) => a.bench - b.bench || a.direction - b.direction || a.chair[0] - b.chair[0])
-  .map((seat, index) => ({ ...seat, id: /* VENUS_REVERSE_5_10 */ index + 1 >= 5 && index + 1 <= 10 ? 15 - (index + 1) : index + 1, legacySlot: seat.id <= 6 ? seat.id : undefined }))
+  .map((seat, index) => ({ ...seat, id: /* VENUS_VISUAL_FACING_ONLY */ ({"5":8,"6":7,"7":6,"8":5,"10":14,"11":13,"13":11,"14":10} as Record<number, number>)[index + 1] ?? index + 1, legacySlot: seat.id <= 6 ? seat.id : undefined }))
 export const benches: Point[] = [[0.257059, 0.42, -2.319118], [3.788824, 0.42, -2.319118], [0.257059, 0.42, -0.363235], [3.788824, 0.42, -0.363235], [0.257059, 0.42, 1.676471], [3.788824, 0.42, 1.676471], [-3.688235, 0.42, -2.151471], [-3.688235, 0.42, 0.083824]]
 export type Equipment = 'chair' | 'monitor' | 'keyboard' | 'locker' | 'desk' | 'laptop'
 export function assetForSeat(assets: Row[], seat: Seat, kind: Equipment) {
