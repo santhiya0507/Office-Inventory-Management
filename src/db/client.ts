@@ -1,7 +1,7 @@
 import { drizzle } from 'drizzle-orm/node-postgres'
 import { Pool } from 'pg'
 import { connectionOptions } from './connection.mjs'
-import * as schema from './schema'
+import * as schema from './schema.js'
 
 export const pool = new Pool(connectionOptions(process.env.DATABASE_URL))
 // An idle connection can be closed by Neon; prevent unhandled pool errors.

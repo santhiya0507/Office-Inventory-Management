@@ -5,11 +5,11 @@ import { and, desc, eq, gt, sql } from 'drizzle-orm'
 import express, { type Request } from 'express'
 import { rateLimit } from 'express-rate-limit'
 import { z } from 'zod'
-import { db } from '../db/client'
-import * as s from '../db/schema'
-import { ask, confirmDraft, ProviderUnavailable } from './assistant'
-import { commands, Conflict, perform, type Action } from './operations'
-import { alerts, assetRows, inventoryList, lists, purchaseDetails, sceneZones, summary } from './queries'
+import { db } from '../db/client.js'
+import * as s from '../db/schema.js'
+import { ask, confirmDraft, ProviderUnavailable } from './assistant.js'
+import { commands, Conflict, perform, type Action } from './operations.js'
+import { alerts, assetRows, inventoryList, lists, purchaseDetails, sceneZones, summary } from './queries.js'
 
 const app = express()
 const api = express.Router()

@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import app from '../src/server/server'
+import app from '../src/server/server.js'
 import { officeRequestUrl } from '../src/server/vercel-route.mjs'
 
 export default function handler(req: IncomingMessage, res: ServerResponse) {

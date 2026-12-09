@@ -1,4 +1,4 @@
-import { pool } from './client'
+import { pool } from './client.js'
 
 try {
   const { rows } = await pool.query(`select current_database() as database,

@@ -1,5 +1,5 @@
 
-import app from './server'
+import app from './server.js'
 
 const port = Number(process.env.PORT || 3001)
 const host = process.env.BIND_HOST || '127.0.0.1'

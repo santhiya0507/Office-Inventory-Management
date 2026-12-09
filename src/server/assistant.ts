@@ -1,11 +1,11 @@
 import { randomUUID } from 'node:crypto'
 import { and, eq, isNull, sql } from 'drizzle-orm'
 import { z } from 'zod'
-import { db } from '../db/client'
-import { drafts, assets, maintenance, movements, inventory } from '../db/schema'
-import { commands, Conflict, execute } from './operations'
-import { alerts, inventoryList, summary } from './queries'
-import { conversationIntent } from './conversation'
+import { db } from '../db/client.js'
+import { drafts, assets, maintenance, movements, inventory } from '../db/schema.js'
+import { commands, Conflict, execute } from './operations.js'
+import { alerts, inventoryList, summary } from './queries.js'
+import { conversationIntent } from './conversation.js'
 
 const pages = ['dashboard', 'inventory', 'assets', 'stock', 'allocations', 'suppliers', 'purchases', 'maintenance', 'reports', 'notifications', 'activity', 'settings'] as const
 const draftActions = ['item', 'order', 'adjust', 'allocate'] as const
