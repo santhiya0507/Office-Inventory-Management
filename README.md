@@ -134,7 +134,7 @@ COOKIE_SECURE=false
 
 The example placeholders must be replaced. Percent-encode special characters in database credentials. Use the TLS configuration required by your database provider.
 
-**Option B — Docker Compose:** Keep the local development connection settings from `.env.example` and run:
+**Option B — Docker Compose:** Set `DATABASE_URL=postgresql://office:local-development-password@127.0.0.1:5432/office` in your local `.env` and run:
 
 ```bash
 docker compose up -d
@@ -142,7 +142,7 @@ docker compose up -d
 
 The provided Compose configuration starts PostgreSQL 17 with a local development database. Do not start it on port 5432 if another PostgreSQL service already occupies that port.
 
-Apply the checked-in database migrations:
+For a NEW empty database only, apply the checked-in database migrations. If you already restored or configured your working Neon database, skip this command and use `npm run db:check` instead:
 
 ```bash
 npm run db:migrate
@@ -180,7 +180,9 @@ unset MANAGER_PASSWORD
 
 ### 4. Start the application
 
-Use two separate terminals in the repository root.
+For a single local port, run `npm run serve` after configuring `.env`. This builds the frontend and starts Express, which serves both the frontend and API at http://localhost:3001. Keep `COOKIE_SECURE=false` for local HTTP. Stop any older server using port 3001 first.
+
+For development with hot reload, use two separate terminals in the repository root.
 
 **Terminal 1 — Backend**
 
@@ -223,7 +225,7 @@ erDiagram
     FACILITY_MANAGERS ||--o{ SESSIONS : authenticates
 ```
 
-The diagram shows the main business relationships, not every table or field. Additional tables support notifications, activity history and AI action drafts. See `packages/db/src/schema.ts` for the authoritative schema and constraints.
+The diagram shows the main business relationships, not every table or field. Additional tables support notifications, activity history and AI action drafts. See `src/db/schema.ts` for the authoritative schema and constraints.
 
 Asset tags and catalog SKUs are human-readable business identifiers. The uploaded baseline uses UUID primary keys. An optional readable-primary-ID migration has been prepared separately; it is not required to run this project. Apply that migration only together with its matching source and database migrations, after a backup and successful preview. Authentication IDs remain separate from business identifiers.
 
@@ -231,36 +233,41 @@ Asset tags and catalog SKUs are human-readable business identifiers. The uploade
 
 ```text
 .
-├── apps/
-│   ├── web/
-│   │   ├── public/models/         # GLB models
-│   │   ├── src/
-│   │   │   ├── main.tsx          # Application shell and dashboard
-│   │   │   ├── records.tsx       # Inventory and operational forms
-│   │   │   ├── api.ts            # API client and data-loading hook
-│   │   │   ├── scene.tsx         # 3D rendering and interaction
-│   │   │   ├── workstations.ts   # Asset-to-workstation mapping
-│   │   │   ├── styles.css        # UI styling
-│   │   │   └── components/ui/    # Reusable UI components
-│   │   └── index.html
-│   └── api/src/
-│       ├── server.ts             # REST endpoints and authentication
-│       ├── operations.ts         # Transactional business operations
-│       ├── queries.ts            # Database reads and reports
-│       ├── assistant.ts          # FacilityAI tools and drafts
-│       ├── conversation.ts       # Conversation handling
-│       ├── notify.ts             # Notification worker
-│       └── provision.ts          # Manager account provisioning
-├── packages/db/
-│   ├── src/schema.ts             # Tables, relationships and constraints
-│   ├── src/client.ts             # Database connection
-│   ├── src/migrate.ts            # Migration runner
-│   └── migrations/              # Versioned SQL migrations
-├── tests/workflows.test.ts
+├── index.html                 # Frontend entry point
+├── public/models/             # Original GLB models
+├── src/
+│   ├── client/                # React frontend
+│   │   ├── main.tsx
+│   │   ├── api.ts
+│   │   ├── records.tsx
+│   │   ├── facility-assistant.tsx
+│   │   ├── scene.tsx
+│   │   ├── workstations.ts
+│   │   ├── styles.css
+│   │   └── components/ui/
+│   ├── server/                # Express backend
+│   │   ├── server.ts
+│   │   ├── local.ts
+│   │   ├── operations.ts
+│   │   ├── queries.ts
+│   │   ├── assistant.ts
+│   │   ├── conversation.ts
+│   │   ├── notify.ts
+│   │   └── provision.ts
+│   └── db/                    # PostgreSQL and Drizzle
+│       ├── schema.ts
+│       ├── client.ts
+│       ├── connection.mjs
+│       ├── check.ts
+│       ├── migrate.ts
+│       └── migrations/
+├── api/index.ts                # Vercel serverless entry
+├── tests/
 ├── .env.example
 ├── compose.yaml
 ├── drizzle.config.ts
 ├── vite.config.ts
+├── vercel.json
 ├── package.json
 ├── package-lock.json
 └── README.md
@@ -268,7 +275,7 @@ Asset tags and catalog SKUs are human-readable business identifiers. The uploade
 
 ### 3D model files
 
-The equipped office is loaded from `apps/web/public/models/office-equipped.glb`. Keep that filename exact. `monitor.glb` is used for an individual equipment preview. Changes to workstation geometry must stay consistent with `workstations.ts`.
+The equipped office is loaded from `public/models/office-equipped.glb`. Keep that filename exact. `monitor.glb` is used for an individual equipment preview. Changes to workstation geometry must stay consistent with `workstations.ts`.
 
 ## REST API examples
 
@@ -317,6 +324,7 @@ Restart the API after changing these values. The provider is optional. The appli
 | `npm run notify` | Generate eligible notifications |
 | `npm test` | Run workflow tests against a configured test database |
 | `npm start` | Run the API and serve the production build |
+| `npm run serve` | Build and serve frontend and backend on one local port |
 
 Review generated migrations before applying them. Run the notification worker periodically (for example, hourly) against the application database if recurring alerts are needed.
 
@@ -348,7 +356,7 @@ See [NEON-VERCEL-SETUP.md](NEON-VERCEL-SETUP.md) for the cloud deployment workfl
 
 ## Production and security notes
 
-For deployment, build the frontend with `npm run build` and run `npm start` with `NODE_ENV=production`, an HTTPS reverse proxy, and appropriate database and server binding configuration. Use a dedicated migration account via `MIGRATION_DATABASE_URL` where appropriate. Configure backups and log retention. Review access controls and deployment requirements before exposing the application publicly.
+For Vercel, import the repository root, use Vite, `npm ci`, `npm run build`, and `dist`. Configure `DATABASE_URL`, `COOKIE_SECURE=true`, and optional LLM variables in Vercel. See [Neon and Vercel setup](NEON-VERCEL-SETUP.md). For a self-hosted server, build the frontend with `npm run build` and run `npm start` with `NODE_ENV=production`, an HTTPS reverse proxy, and appropriate database and server binding configuration. Use a dedicated migration account via `MIGRATION_DATABASE_URL` where appropriate. Configure backups and log retention. Review access controls and deployment requirements before exposing the application publicly.
 
 Do not commit `.env`, API keys, database passwords, database dumps, private employee details, local backup directories, `node_modules` or generated `dist` files. Commit the sanitized `.env.example`, package lockfile, source files and migrations instead. Obtain permission before publishing workplace models, videos, screenshots or other company materials. The repository should contain only data and assets approved for sharing.
 

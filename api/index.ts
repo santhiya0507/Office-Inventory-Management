@@ -1,6 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import app from '../apps/api/src/server'
-import { officeRequestUrl } from '../apps/api/src/vercel-route.mjs'
+import app from '../src/server/server'
+import { officeRequestUrl } from '../src/server/vercel-route.mjs'
 
 export default function handler(req: IncomingMessage, res: ServerResponse) {
   const path = officeRequestUrl(req.url || '/')

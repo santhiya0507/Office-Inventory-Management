@@ -1,7 +1,7 @@
 import { and, eq, isNull, sql } from 'drizzle-orm'
 import { z } from 'zod'
-import { db, type Transaction } from '../../../packages/db/src/client'
-import * as s from '../../../packages/db/src/schema'
+import { db, type Transaction } from '../db/client'
+import * as s from '../db/schema'
 
 export class Conflict extends Error {}
 const label = z.string().trim().min(1).max(160)

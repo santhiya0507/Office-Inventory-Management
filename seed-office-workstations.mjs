@@ -1,4 +1,4 @@
-import { connectionOptions } from './packages/db/src/connection.mjs';
+import { connectionOptions } from './src/db/connection.mjs';
 // Run from the office-inventory-source root using Node 22+.
 // Sample workstation data. Preview rolls back; --apply commits.
 // Creates real matching laptop/locker allocations for existing numbered chair assignments.

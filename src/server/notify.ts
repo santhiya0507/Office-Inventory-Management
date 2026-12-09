@@ -1,6 +1,6 @@
 import { setTimeout as delay } from 'node:timers/promises'
 import { sql } from 'drizzle-orm'
-import { db, pool } from '../../../packages/db/src/client'
+import { db, pool } from '../db/client'
 
 async function refreshNotifications() {
   const result = await db.execute(sql`

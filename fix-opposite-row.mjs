@@ -1,4 +1,4 @@
-import { connectionOptions } from './packages/db/src/connection.mjs';
+import { connectionOptions } from './src/db/connection.mjs';
 // Allocation-only migration. Run from project root with node --env-file=.env.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -38,7 +38,7 @@ async function main(){
  assert(manager,'Provide your authorized --manager-id.');assert(process.env.DATABASE_URL,'DATABASE_URL missing. Use node --env-file=.env.');
  assert(/^\d{4}-\d{2}-\d{2}$/.test(due)&&Number.isFinite(Date.parse(due))&&new Date(due).toISOString().slice(0,10)===due,'Invalid --due date.');
  const pkg=JSON.parse(fs.readFileSync(path.join(root,'package.json'),'utf8'));assert(pkg.name==='office-inventory-management','Wrong project directory.');
- const seats=readSeats(fs.readFileSync(path.join(root,'apps/web/src/workstations.ts'),'utf8'));
+ const seats=readSeats(fs.readFileSync(path.join(root,'src/client/workstations.ts'),'utf8'));
  const require=createRequire(path.join(root,'package.json')); const {Pool}=require('pg');const pool=new Pool(connectionOptions(process.env.DATABASE_URL));let client,committed=false;
  try{
  client=await pool.connect();const q=(s,p=[])=>client.query(s,p);const rows=async(s,p=[])=>(await q(s,p)).rows;

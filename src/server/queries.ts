@@ -1,6 +1,6 @@
 import { and, count, desc, eq, getTableColumns, ilike, isNull, or, sql } from 'drizzle-orm'
-import { db } from '../../../packages/db/src/client'
-import * as s from '../../../packages/db/src/schema'
+import { db } from '../db/client'
+import * as s from '../db/schema'
 
 const i = s.inventory, a = s.assets, m = s.maintenance, al = s.allocations
 

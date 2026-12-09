@@ -1,4 +1,4 @@
-import { connectionOptions } from './packages/db/src/connection.mjs';
+import { connectionOptions } from './src/db/connection.mjs';
 // Run from the office-inventory-source root using Node 22+.
 // Default = transactional preview; --apply commits. Existing records are never updated
 // except optional demo opening stock on a new, empty catalog item.

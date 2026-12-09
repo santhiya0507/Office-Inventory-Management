@@ -1,7 +1,7 @@
 import { hash } from 'argon2'
 import { z } from 'zod'
-import { db, pool } from '../../../packages/db/src/client'
-import { managers } from '../../../packages/db/src/schema'
+import { db, pool } from '../db/client'
+import { managers } from '../db/schema'
 
 try {
   const manager = z.object({

@@ -9,7 +9,7 @@ import { hash } from 'argon2'
 import { migrate } from 'drizzle-orm/node-postgres/migrator'
 import { drizzle } from 'drizzle-orm/node-postgres'
 import { Pool } from 'pg'
-import { managers } from '../packages/db/src/schema'
+import { managers } from '../src/db/schema'
 
 const databaseUrl = process.env.TEST_DATABASE_URL
 test('Office workspace against PostgreSQL', { skip: !databaseUrl, timeout: 90_000 }, async t => {
@@ -33,7 +33,7 @@ test('Office workspace against PostgreSQL', { skip: !databaseUrl, timeout: 90_00
     provider.close()
     await pool.end()
   })
-  await migrate(db, { migrationsFolder: 'packages/db/migrations' })
+  await migrate(db, { migrationsFolder: 'src/db/migrations' })
   await db.insert(managers).values({ email, name: 'Verification Manager', passwordHash: await hash(password) })
   await new Promise<void>(resolve => provider.listen(0, '127.0.0.1', resolve))
   const connection = provider.address()
@@ -42,7 +42,7 @@ test('Office workspace against PostgreSQL', { skip: !databaseUrl, timeout: 90_00
     ...process.env, DATABASE_URL: databaseUrl, PORT: new URL(origin).port, BIND_HOST: '127.0.0.1', COOKIE_SECURE: 'false', NODE_ENV: 'test',
     LLM_API_KEY: 'test-only', LLM_MODEL: 'test-only', LLM_BASE_URL: 'http://127.0.0.1:' + connection.port,
   }
-  const server = spawn(process.execPath, ['--import', 'tsx', 'apps/api/src/local.ts'], { env, stdio: 'inherit' })
+  const server = spawn(process.execPath, ['--import', 'tsx', 'src/server/local.ts'], { env, stdio: 'inherit' })
   children.push(server)
   for (let attempt = 0; attempt < 75; attempt++) {
     if (await fetch(origin + '/api/v1/health').then(response => response.ok).catch(() => false)) break
@@ -149,7 +149,7 @@ test('Office workspace against PostgreSQL', { skip: !databaseUrl, timeout: 90_00
   const alertsItem = await action('item', { name: 'Reorder ' + prefix, sku: 'LOW-' + prefix, categoryId: category.id, reorderPoint: 2, unitCost: '0' })
   async function notify() {
     await new Promise<void>((resolve, reject) => {
-      const job = spawn(process.execPath, ['--import', 'tsx', 'apps/api/src/notify.ts'], { env, stdio: 'inherit' })
+      const job = spawn(process.execPath, ['--import', 'tsx', 'src/server/notify.ts'], { env, stdio: 'inherit' })
       job.on('error', reject)
       job.on('exit', code => code === 0 ? resolve() : reject(new Error('Notification job failed.')))
     })

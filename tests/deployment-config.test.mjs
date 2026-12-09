@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { connectionOptions } from '../packages/db/src/connection.mjs'
-import { officeRequestUrl } from '../apps/api/src/vercel-route.mjs'
+import { connectionOptions } from '../src/db/connection.mjs'
+import { officeRequestUrl } from '../src/server/vercel-route.mjs'
 
 test('Neon enables verified TLS and channel binding', () => {
   const config = connectionOptions('postgresql://test:example@ep-test-pooler.us-east-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require')

@@ -1,4 +1,4 @@
-import { connectionOptions } from './packages/db/src/connection.mjs';
+import { connectionOptions } from './src/db/connection.mjs';
 // Run from office-inventory-source. Preview by default. No schema or source changes.
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
@@ -12,7 +12,7 @@ if (managerArgs.length !== 1 || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{
   console.error('Usage: node --env-file=.env seed-office-demo.mjs --manager-id=YOUR_UUID [--apply]'); process.exit(1);
 }
 const manifest = resolve('package.json');
-if (!existsSync(manifest) || JSON.parse(readFileSync(manifest,'utf8')).name !== 'office-inventory-management' || !existsSync(resolve('apps/api/src/server.ts'))) { console.error('Run from your office-inventory-source project root.'); process.exit(1); }
+if (!existsSync(manifest) || JSON.parse(readFileSync(manifest,'utf8')).name !== 'office-inventory-management' || !existsSync(resolve('src/server/server.ts'))) { console.error('Run from your office-inventory-source project root.'); process.exit(1); }
 if (!process.env.DATABASE_URL) { console.error('DATABASE_URL missing. Use --env-file=.env.'); process.exit(1); }
 let pg; try { pg = createRequire(manifest)('pg'); } catch { console.error('Cannot find pg in the project. Run from the existing project with installed dependencies.'); process.exit(1); }
 const pool = new pg.Pool(connectionOptions(process.env.DATABASE_URL));
